@@ -1,0 +1,63 @@
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+generator client {
+  provider = "prisma-client-js"
+}
+model Student {
+  id Int @id @default(autoincrement())
+  name String
+  discordId String? @unique
+  status String @default("READING")
+  readingLevel String?
+  notes String?
+  createdAt DateTime @default(now())
+  surahs StudentSurah[]
+  exams Exam[]
+  appointments Appointment[]
+  protocols Protocol[]
+}
+model Surah {
+  id Int @id
+  name String
+  arabicName String
+  ayahs Int
+  students StudentSurah[]
+}
+model StudentSurah {
+  id Int @id @default(autoincrement())
+  studentId Int
+  surahId Int
+  status String @default("MEMORIZED")
+  updatedAt DateTime @updatedAt
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  surah Surah @relation(fields: [surahId], references: [id])
+  @@unique([studentId, surahId])
+}
+model Exam {
+  id Int @id @default(autoincrement())
+  studentId Int
+  subject String
+  result String
+  notes String?
+  date DateTime @default(now())
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+model Appointment {
+  id Int @id @default(autoincrement())
+  studentId Int
+  date String
+  time String
+  notes String?
+  createdAt DateTime @default(now())
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+model Protocol {
+  id Int @id @default(autoincrement())
+  studentId Int
+  note String
+  createdAt DateTime @default(now())
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}

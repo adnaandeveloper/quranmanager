@@ -1,0 +1,1 @@
+module.exports = { totalSurahs: 114, getProgressPercent(c){ return Math.round((c/114)*100);} };
